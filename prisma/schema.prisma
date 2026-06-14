@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id         Int          @id @default(autoincrement())
+  name       String
+  email      String       @unique
+  password   String
+  department String?
+  role       Role
+  createdAt  DateTime     @default(now())
+  attendance Attendance[]
+  leaves     Leave[]
+  payslips   Payslip[]
+  payrolls   Payroll[]
+}
+
+model Attendance {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  attendanceDate DateTime
+  checkIn        DateTime?
+  checkOut       DateTime?
+  status         String?
+  createdAt      DateTime  @default(now())
+  breakTime      Int?      // minutes spent on break
+  overtimeHours  Float? 
+totalHours     Float?
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+model Leave {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  leaveType   String
+  fromDate    DateTime
+  toDate      DateTime
+  days        Int
+  reason      String
+  status      LeaveStatus @default(PENDING)
+  createdAt   DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Payslip {
+  id               Int      @id @default(autoincrement())
+  userId           Int
+  month            String
+  totalHours       Float
+  overtimeHours    Float
+  hourlyRate       Float
+  basicSalary      Float
+  deductions       Float
+  netSalary        Float
+  status           String   @default("Paid")
+  createdAt        DateTime @default(now())
+  user             User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payroll {
+  id               Int      @id @default(autoincrement())
+  userId           Int
+  month            String
+  totalHours       Float
+  overtimeHours    Float
+  overtimePay      Float
+  hourlyRate       Float
+  basicSalary      Float
+  deductions       Float
+  netSalary        Float
+  status           String   @default("Paid")
+  createdAt        DateTime @default(now())
+  user             User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
